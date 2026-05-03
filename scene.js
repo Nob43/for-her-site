@@ -11,146 +11,208 @@
   } catch (e) {}
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0712);
-  scene.fog = new THREE.FogExp2(0x151028, 0.038);
+  scene.background = new THREE.Color(0xb8dce8);
+  scene.fog = new THREE.Fog(0xc5e6d8, 12, 48);
 
-  var camera = new THREE.PerspectiveCamera(48, 1, 0.1, 80);
-  camera.position.set(0, 0.35, 4.8);
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+  camera.position.set(0.15, 1.42, 5.35);
+  camera.lookAt(0, 1.05, -0.32);
 
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.02;
   root.appendChild(renderer.domElement);
 
   var pivot = new THREE.Group();
   scene.add(pivot);
 
-  function buildLantern() {
-    var g = new THREE.Group();
+  /* --- трава --- */
+  var grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 80, 1, 1),
+    new THREE.MeshStandardMaterial({
+      color: 0x3d8f5a,
+      roughness: 0.92,
+      metalness: 0,
+    })
+  );
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.y = 0;
+  grass.receiveShadow = true;
+  pivot.add(grass);
 
-    var paper = new THREE.MeshStandardMaterial({
-      color: 0xfff3dc,
-      emissive: 0xff9a3c,
-      emissiveIntensity: reduceMotion ? 0.22 : 0.38,
-      roughness: 0.42,
-      metalness: 0.04,
-      transparent: true,
-      opacity: 0.94,
-      side: THREE.DoubleSide,
-    });
-
-    var body = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.38, 0.46, 1.05, 40, 1, true),
-      paper
-    );
-    body.castShadow = false;
-    g.add(body);
-
-    var rimMat = new THREE.MeshStandardMaterial({
-      color: 0xc4753a,
-      roughness: 0.55,
-      metalness: 0.15,
-      emissive: 0x331100,
-      emissiveIntensity: 0.15,
-    });
-    var topRim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.035, 10, 48), rimMat);
-    topRim.rotation.x = Math.PI / 2;
-    topRim.position.y = 0.52;
-    g.add(topRim);
-
-    var botRim = topRim.clone();
-    botRim.position.y = -0.52;
-    g.add(botRim);
-
-    var lid = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.22, 0.18, 20),
-      rimMat
-    );
-    lid.position.y = 0.62;
-    g.add(lid);
-
-    var inner = new THREE.PointLight(0xffb56b, reduceMotion ? 1.2 : 2.4, 6, 1.8);
-    inner.position.set(0, 0.05, 0);
-    g.add(inner);
-
-    var fill = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 16, 12),
-      new THREE.MeshBasicMaterial({ color: 0xffe0a8 })
-    );
-    fill.position.y = -0.15;
-    g.add(fill);
-
-    return g;
-  }
-
-  var lantern = buildLantern();
-  pivot.add(lantern);
-
-  var amb = new THREE.AmbientLight(0x3a3560, 0.35);
-  scene.add(amb);
-
-  var rimLight = new THREE.DirectionalLight(0xffc4a8, 0.45);
-  rimLight.position.set(3, 2, 4);
-  scene.add(rimLight);
-
-  var cool = new THREE.DirectionalLight(0x8899ff, 0.12);
-  cool.position.set(-4, -1, -2);
-  scene.add(cool);
-
-  var count = Math.min(2400, Math.floor((window.innerWidth * window.innerHeight) / 420));
-  var positions = new Float32Array(count * 3);
-  var colors = new Float32Array(count * 3);
-  var velocities = new Float32Array(count * 3);
-  var phases = new Float32Array(count);
-
-  var palette = [
-    new THREE.Color(0xffe8c4),
-    new THREE.Color(0xffc978),
-    new THREE.Color(0xffaa55),
-    new THREE.Color(0xffeedd),
-    new THREE.Color(0xffb8a0),
-  ];
-
-  for (var i = 0; i < count; i++) {
-    var u = Math.random();
-    var v = Math.random();
-    var theta = u * Math.PI * 2;
-    var phi = Math.acos(2 * v - 1);
-    var r = 1.2 + Math.random() * 4.2;
-    var sinPhi = Math.sin(phi);
-    positions[i * 3] = r * sinPhi * Math.cos(theta);
-    positions[i * 3 + 1] = r * Math.cos(phi) * 0.85 + (Math.random() - 0.5) * 0.6;
-    positions[i * 3 + 2] = r * sinPhi * Math.sin(theta);
-
-    var c = palette[(Math.random() * palette.length) | 0];
-    colors[i * 3] = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
-
-    velocities[i * 3] = (Math.random() - 0.5) * 0.0022;
-    velocities[i * 3 + 1] = 0.001 + Math.random() * 0.004;
-    velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.0022;
-    phases[i] = Math.random() * Math.PI * 2;
-  }
-
-  var pGeo = new THREE.BufferGeometry();
-  pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  pGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-  var pMat = new THREE.PointsMaterial({
-    size: reduceMotion ? 0.045 : 0.055,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.9,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true,
+  /* --- дорожка (плиты вдоль дуги) --- */
+  var pathMat = new THREE.MeshStandardMaterial({
+    color: 0x8f8a82,
+    roughness: 0.88,
+    metalness: 0.05,
   });
+  var pathGroup = new THREE.Group();
+  for (var p = 0; p < 18; p++) {
+    var t = p / 17;
+    var z = 4.2 - t * 5.8;
+    var x = Math.sin(t * Math.PI * 0.35) * 0.55;
+    var tile = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.75), pathMat);
+    tile.position.set(x, 0.03, z);
+    tile.rotation.y = Math.sin(t * Math.PI * 0.28) * 0.25;
+    pathGroup.add(tile);
+  }
+  pivot.add(pathGroup);
 
-  var fireflies = new THREE.Points(pGeo, pMat);
-  scene.add(fireflies);
+  /* --- деревья --- */
+  function addTree(x, z, s) {
+    var g = new THREE.Group();
+    var trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 1.1 * s, 8),
+      new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.95, metalness: 0 })
+    );
+    trunk.position.y = 0.55 * s;
+    g.add(trunk);
+    var crown = new THREE.Mesh(
+      new THREE.ConeGeometry(0.85 * s, 1.6 * s, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2d7a4e, roughness: 0.85, metalness: 0 })
+    );
+    crown.position.y = 1.35 * s;
+    g.position.set(x, 0, z);
+    g.add(crown);
+    pivot.add(g);
+  }
+  addTree(-3.2, -1.8, 1);
+  addTree(3.5, -2.2, 0.92);
+  addTree(-4, 1.5, 0.75);
+  addTree(4.2, 0.8, 0.88);
+  addTree(-2.8, 3, 0.65);
+
+  /* --- лавочка --- */
+  var wood = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.78, metalness: 0.08 });
+  var woodDark = new THREE.MeshStandardMaterial({ color: 0x4a2f18, roughness: 0.82, metalness: 0.1 });
+  var bench = new THREE.Group();
+
+  var legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 0.14), woodDark);
+  legL.position.set(-0.62, 0.41, 0.12);
+  bench.add(legL);
+  var legR = legL.clone();
+  legR.position.set(0.62, 0.41, 0.12);
+  bench.add(legR);
+  var legBackL = legL.clone();
+  legBackL.position.set(-0.62, 0.41, -0.28);
+  bench.add(legBackL);
+  var legBackR = legL.clone();
+  legBackR.position.set(0.62, 0.41, -0.28);
+  bench.add(legBackR);
+
+  var seat = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 0.52), wood);
+  seat.position.set(0, 0.86, -0.08);
+  bench.add(seat);
+
+  var backRest = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.48, 0.09), wood);
+  backRest.position.set(0, 1.18, -0.32);
+  backRest.rotation.x = -0.12;
+  bench.add(backRest);
+
+  var armL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.45), woodDark);
+  armL.position.set(-0.72, 0.98, -0.05);
+  bench.add(armL);
+  var armR = armL.clone();
+  armR.position.set(0.72, 0.98, -0.05);
+  bench.add(armR);
+
+  bench.position.set(0, 0, -0.35);
+  pivot.add(bench);
+
+  var seatTopY = 0.91;
+
+  var skin = 0xf5cbb8;
+  var matSkin = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.65, metalness: 0 });
+
+  function limb(color, rough) {
+    return new THREE.MeshStandardMaterial({ color: color, roughness: rough != null ? rough : 0.75, metalness: 0.05 });
+  }
+
+  /* --- мальчик (слева от камеры) --- */
+  var boy = new THREE.Group();
+  boy.position.set(-0.3, seatTopY, 0.02);
+
+  var boyTorso = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.16), limb(0x4a6fa5));
+  boyTorso.position.set(0, 0.2, 0.04);
+  boy.add(boyTorso);
+
+  var boyHead = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), matSkin);
+  boyHead.position.set(0, 0.44, 0.02);
+  boy.add(boyHead);
+
+  var boyLegL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.12), limb(0x2c3a4d));
+  boyLegL.position.set(-0.06, 0.06, 0.22);
+  boy.add(boyLegL);
+  var boyLegR = boyLegL.clone();
+  boyLegR.position.set(0.06, 0.06, 0.22);
+  boy.add(boyLegR);
+
+  var boyArmL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.08), limb(0x4a6fa5));
+  boyArmL.position.set(-0.18, 0.22, 0.08);
+  boyArmL.rotation.x = 0.35;
+  boy.add(boyArmL);
+  var boyArmR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.2, 0.08), limb(0x4a6fa5));
+  boyArmR.position.set(0.16, 0.2, 0.12);
+  boyArmR.rotation.z = -0.45;
+  boyArmR.rotation.x = 0.2;
+  boy.add(boyArmR);
+
+  bench.add(boy);
+
+  /* --- девочка: ближе, голова на плече --- */
+  var girl = new THREE.Group();
+  girl.position.set(0.14, seatTopY, 0.02);
+  girl.rotation.y = -0.42;
+  girl.rotation.z = 0.1;
+
+  var girlTorso = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.15), limb(0xd494b8));
+  girlTorso.position.set(0, 0.18, 0.02);
+  girl.add(girlTorso);
+
+  var girlSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.14, 12), limb(0xc97daa));
+  girlSkirt.position.set(0, 0.05, 0.06);
+  girl.add(girlSkirt);
+
+  var girlLegL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.18, 0.1), matSkin);
+  girlLegL.position.set(-0.05, 0.02, 0.2);
+  girl.add(girlLegL);
+  var girlLegR = girlLegL.clone();
+  girlLegR.position.set(0.05, 0.02, 0.2);
+  girl.add(girlLegR);
+
+  var girlHead = new THREE.Group();
+  girlHead.position.set(-0.1, 0.38, 0.06);
+  girlHead.rotation.z = 0.55;
+  girlHead.rotation.y = 0.15;
+
+  var girlFace = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), matSkin);
+  girlHead.add(girlFace);
+
+  var girlHair = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), limb(0x4a3028));
+  girlHair.scale.set(1.08, 0.52, 1.05);
+  girlHair.position.set(0, 0.07, -0.04);
+  girlHair.rotation.x = -0.25;
+  girlHead.add(girlHair);
+
+  girl.add(girlHead);
+
+  var girlArm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.18, 0.07), matSkin);
+  girlArm.position.set(-0.08, 0.2, 0.1);
+  girlArm.rotation.set(0.5, 0, -0.35);
+  girl.add(girlArm);
+
+  bench.add(girl);
+
+  /* --- свет --- */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  var sun = new THREE.DirectionalLight(0xfff5e6, 0.85);
+  sun.position.set(-6, 10, 8);
+  pivot.add(sun);
+  var fill = new THREE.DirectionalLight(0xb8d4ff, 0.22);
+  fill.position.set(5, 4, -4);
+  pivot.add(fill);
 
   var mouse = { x: 0, y: 0, active: false };
   function onPointer(ev) {
@@ -174,42 +236,16 @@
   function tick() {
     requestAnimationFrame(tick);
     var t = clock.getElapsedTime();
-    var posAttr = pGeo.attributes.position;
-    var arr = posAttr.array;
+
+    var targetRX = reduceMotion ? 0 : mouse.active ? mouse.y * -0.12 : Math.sin(t * 0.12) * 0.04;
+    var targetRY = reduceMotion ? 0 : mouse.active ? mouse.x * 0.28 : Math.sin(t * 0.18) * 0.08;
+    pivot.rotation.x += (targetRX - pivot.rotation.x) * 0.055;
+    pivot.rotation.y += (targetRY - pivot.rotation.y) * 0.055;
 
     if (!reduceMotion) {
-      lantern.position.y = Math.sin(t * 0.9) * 0.08;
-      lantern.rotation.z = Math.sin(t * 0.45) * 0.04;
+      girlHead.rotation.z = 0.52 + Math.sin(t * 0.8) * 0.02;
+      boyArmR.rotation.z = -0.45 + Math.sin(t * 0.6) * 0.03;
     }
-
-    var targetRX = reduceMotion ? 0 : mouse.active ? mouse.y * -0.18 : Math.sin(t * 0.15) * 0.06;
-    var targetRY = reduceMotion ? 0 : mouse.active ? mouse.x * 0.42 : Math.sin(t * 0.22) * 0.2;
-    pivot.rotation.x += (targetRX - pivot.rotation.x) * 0.06;
-    pivot.rotation.y += (targetRY - pivot.rotation.y) * 0.06;
-
-    for (var j = 0; j < count; j++) {
-      var ix = j * 3;
-      arr[ix] += velocities[ix];
-      arr[ix + 1] += velocities[ix + 1];
-      arr[ix + 2] += velocities[ix + 2];
-
-      arr[ix] += Math.sin(t * 0.7 + phases[j]) * 0.00035;
-      arr[ix + 2] += Math.cos(t * 0.55 + phases[j]) * 0.00035;
-
-      var dist = Math.sqrt(arr[ix] * arr[ix] + arr[ix + 1] * arr[ix + 1] + arr[ix + 2] * arr[ix + 2]);
-      if (dist > 6.2 || arr[ix + 1] > 3.2) {
-        var u2 = Math.random();
-        var v2 = Math.random();
-        var th = u2 * Math.PI * 2;
-        var ph = Math.acos(2 * v2 - 1);
-        var r2 = 1.4 + Math.random() * 2.2;
-        var sp = Math.sin(ph);
-        arr[ix] = r2 * sp * Math.cos(th);
-        arr[ix + 1] = -1.8 - Math.random() * 1.5;
-        arr[ix + 2] = r2 * sp * Math.sin(th);
-      }
-    }
-    posAttr.needsUpdate = true;
 
     renderer.render(scene, camera);
   }

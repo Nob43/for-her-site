@@ -1,7 +1,7 @@
 :root {
-  --night: #0b0712;
-  --mist: rgba(245, 232, 210, 0.88);
-  --muted: rgba(245, 232, 210, 0.55);
+  --sky: #1a2e35;
+  --mist: rgba(248, 252, 255, 0.9);
+  --muted: rgba(248, 252, 255, 0.58);
 }
 
 *,
@@ -15,7 +15,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--night);
+  background: var(--sky);
   color: var(--mist);
   font-family: "IBM Plex Sans", system-ui, sans-serif;
 }
@@ -48,7 +48,7 @@ body {
   font-family: "Caveat", cursive;
   font-size: clamp(2rem, 6vw, 3rem);
   line-height: 1.1;
-  text-shadow: 0 0 40px rgba(255, 190, 120, 0.35);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
 }
 
 .ui__sub {
@@ -66,28 +66,11 @@ body {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(245, 232, 210, 0.38);
-}
-
-.ui__link {
-  display: inline-block;
-  margin-top: 1.25rem;
-  pointer-events: auto;
-  font-size: 0.8125rem;
-  color: #f0cfa8;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(240, 207, 168, 0.35);
-  padding-bottom: 2px;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.ui__link:hover {
-  color: #fff5e4;
-  border-color: rgba(255, 245, 228, 0.55);
+  color: rgba(248, 252, 255, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ui__title {
-    text-shadow: none;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
   }
 }
