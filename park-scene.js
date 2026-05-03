@@ -11,8 +11,8 @@
   } catch (e) {}
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xb8dce8);
-  scene.fog = new THREE.Fog(0xc5e6d8, 12, 48);
+  scene.background = new THREE.Color(0x6a8ba8);
+  scene.fog = new THREE.Fog(0x8aa9b8, 14, 52);
 
   var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
   camera.position.set(0.15, 1.42, 5.35);
@@ -22,31 +22,56 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.05;
   root.appendChild(renderer.domElement);
 
   var pivot = new THREE.Group();
   scene.add(pivot);
 
+  /* --- луна (не на pivot — не крутится с парком) --- */
+  var moonGroup = new THREE.Group();
+  moonGroup.position.set(-5.5, 9, -12);
+  scene.add(moonGroup);
+
+  var moonMat = new THREE.MeshStandardMaterial({
+    color: 0xf5f0dc,
+    emissive: 0xf8f4e0,
+    emissiveIntensity: 0.35,
+    roughness: 0.9,
+    metalness: 0,
+  });
+  var moon = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 20), moonMat);
+  moonGroup.add(moon);
+
+  var moonGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 16, 14),
+    new THREE.MeshBasicMaterial({
+      color: 0xe8f4ff,
+      transparent: true,
+      opacity: 0.12,
+      depthWrite: false,
+    })
+  );
+  moonGroup.add(moonGlow);
+
   /* --- трава --- */
   var grass = new THREE.Mesh(
     new THREE.PlaneGeometry(80, 80, 1, 1),
     new THREE.MeshStandardMaterial({
-      color: 0x3d8f5a,
-      roughness: 0.92,
+      color: 0x3a7d52,
+      roughness: 0.94,
       metalness: 0,
     })
   );
   grass.rotation.x = -Math.PI / 2;
-  grass.position.y = 0;
   grass.receiveShadow = true;
   pivot.add(grass);
 
-  /* --- дорожка (плиты вдоль дуги) --- */
+  /* --- дорожка --- */
   var pathMat = new THREE.MeshStandardMaterial({
-    color: 0x8f8a82,
-    roughness: 0.88,
-    metalness: 0.05,
+    color: 0x7a756d,
+    roughness: 0.9,
+    metalness: 0.04,
   });
   var pathGroup = new THREE.Group();
   for (var p = 0; p < 18; p++) {
@@ -60,18 +85,17 @@
   }
   pivot.add(pathGroup);
 
-  /* --- деревья --- */
   function addTree(x, z, s) {
     var g = new THREE.Group();
     var trunk = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12 * s, 0.16 * s, 1.1 * s, 8),
-      new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.95, metalness: 0 })
+      new THREE.MeshStandardMaterial({ color: 0x4a3224, roughness: 0.96, metalness: 0 })
     );
     trunk.position.y = 0.55 * s;
     g.add(trunk);
     var crown = new THREE.Mesh(
       new THREE.ConeGeometry(0.85 * s, 1.6 * s, 10),
-      new THREE.MeshStandardMaterial({ color: 0x2d7a4e, roughness: 0.85, metalness: 0 })
+      new THREE.MeshStandardMaterial({ color: 0x256340, roughness: 0.88, metalness: 0 })
     );
     crown.position.y = 1.35 * s;
     g.position.set(x, 0, z);
@@ -85,20 +109,21 @@
   addTree(-2.8, 3, 0.65);
 
   /* --- лавочка --- */
-  var wood = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.78, metalness: 0.08 });
-  var woodDark = new THREE.MeshStandardMaterial({ color: 0x4a2f18, roughness: 0.82, metalness: 0.1 });
+  var wood = new THREE.MeshStandardMaterial({ color: 0x5c3a1f, roughness: 0.8, metalness: 0.06 });
+  var woodDark = new THREE.MeshStandardMaterial({ color: 0x3d2612, roughness: 0.84, metalness: 0.08 });
   var bench = new THREE.Group();
 
-  var legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 0.14), woodDark);
+  var legGeo = new THREE.BoxGeometry(0.14, 0.82, 0.14);
+  var legL = new THREE.Mesh(legGeo, woodDark);
   legL.position.set(-0.62, 0.41, 0.12);
   bench.add(legL);
-  var legR = legL.clone();
+  var legR = new THREE.Mesh(legGeo, woodDark);
   legR.position.set(0.62, 0.41, 0.12);
   bench.add(legR);
-  var legBackL = legL.clone();
+  var legBackL = new THREE.Mesh(legGeo, woodDark);
   legBackL.position.set(-0.62, 0.41, -0.28);
   bench.add(legBackL);
-  var legBackR = legL.clone();
+  var legBackR = new THREE.Mesh(legGeo, woodDark);
   legBackR.position.set(0.62, 0.41, -0.28);
   bench.add(legBackR);
 
@@ -111,10 +136,11 @@
   backRest.rotation.x = -0.12;
   bench.add(backRest);
 
-  var armL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.45), woodDark);
+  var armGeo = new THREE.BoxGeometry(0.1, 0.22, 0.45);
+  var armL = new THREE.Mesh(armGeo, woodDark);
   armL.position.set(-0.72, 0.98, -0.05);
   bench.add(armL);
-  var armR = armL.clone();
+  var armR = new THREE.Mesh(armGeo, woodDark);
   armR.position.set(0.72, 0.98, -0.05);
   bench.add(armR);
 
@@ -122,15 +148,12 @@
   pivot.add(bench);
 
   var seatTopY = 0.91;
+  var matSkin = new THREE.MeshStandardMaterial({ color: 0xf5cbb8, roughness: 0.65, metalness: 0 });
 
-  var skin = 0xf5cbb8;
-  var matSkin = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.65, metalness: 0 });
-
-  function limb(color, rough) {
-    return new THREE.MeshStandardMaterial({ color: color, roughness: rough != null ? rough : 0.75, metalness: 0.05 });
+  function limb(color) {
+    return new THREE.MeshStandardMaterial({ color: color, roughness: 0.76, metalness: 0.04 });
   }
 
-  /* --- мальчик (слева от камеры) --- */
   var boy = new THREE.Group();
   boy.position.set(-0.3, seatTopY, 0.02);
 
@@ -145,7 +168,7 @@
   var boyLegL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.12), limb(0x2c3a4d));
   boyLegL.position.set(-0.06, 0.06, 0.22);
   boy.add(boyLegL);
-  var boyLegR = boyLegL.clone();
+  var boyLegR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, 0.12), limb(0x2c3a4d));
   boyLegR.position.set(0.06, 0.06, 0.22);
   boy.add(boyLegR);
 
@@ -161,7 +184,6 @@
 
   bench.add(boy);
 
-  /* --- девочка: ближе, голова на плече --- */
   var girl = new THREE.Group();
   girl.position.set(0.14, seatTopY, 0.02);
   girl.rotation.y = -0.42;
@@ -178,7 +200,7 @@
   var girlLegL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.18, 0.1), matSkin);
   girlLegL.position.set(-0.05, 0.02, 0.2);
   girl.add(girlLegL);
-  var girlLegR = girlLegL.clone();
+  var girlLegR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.18, 0.1), matSkin);
   girlLegR.position.set(0.05, 0.02, 0.2);
   girl.add(girlLegR);
 
@@ -190,7 +212,7 @@
   var girlFace = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), matSkin);
   girlHead.add(girlFace);
 
-  var girlHair = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), limb(0x4a3028));
+  var girlHair = new THREE.Mesh(new THREE.SphereGeometry(0.125, 10, 8), limb(0x3d2818));
   girlHair.scale.set(1.08, 0.52, 1.05);
   girlHair.position.set(0, 0.07, -0.04);
   girlHair.rotation.x = -0.25;
@@ -205,14 +227,21 @@
 
   bench.add(girl);
 
-  /* --- свет --- */
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  var sun = new THREE.DirectionalLight(0xfff5e6, 0.85);
-  sun.position.set(-6, 10, 8);
-  pivot.add(sun);
-  var fill = new THREE.DirectionalLight(0xb8d4ff, 0.22);
-  fill.position.set(5, 4, -4);
-  pivot.add(fill);
+  /* свет на сцене, не на pivot — крутится только парк */
+  scene.add(new THREE.AmbientLight(0xb8c9e8, 0.38));
+  scene.add(new THREE.HemisphereLight(0xd4e8ff, 0x3d5a40, 0.45));
+
+  var sun = new THREE.DirectionalLight(0xffecd4, 0.55);
+  sun.position.set(-8, 12, 6);
+  scene.add(sun);
+
+  var moonLight = new THREE.PointLight(0xd8e8ff, 0.6, 40, 1.5);
+  moonLight.position.copy(moonGroup.position);
+  scene.add(moonLight);
+
+  var fill = new THREE.DirectionalLight(0xa8c0ff, 0.18);
+  fill.position.set(6, 5, -5);
+  scene.add(fill);
 
   var mouse = { x: 0, y: 0, active: false };
   function onPointer(ev) {
